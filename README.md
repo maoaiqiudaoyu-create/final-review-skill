@@ -4,6 +4,11 @@
 
 **[下载安装包](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/latest/download/course-review-builder.zip)** · [怎么安装](#怎么安装) · [第一次使用](#第一次使用) · [用 15 道电路题试用](docs/preview/circuits.txt) · [版本记录](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases)
 
+| 课程预览 | 题量 | 复习大纲 | 考前一页纸 | 重点看什么 |
+| --- | ---: | ---: | ---: | --- |
+| [自动控制原理](#实际效果自动控制原理96-道题) | 96 题 | 20 页 | [1 页](docs/preview/control-a4.png) | 方框图、公式推导、Bode 图和根轨迹 |
+| [PLC 控制](#实际效果plc-控制68-道题) | 68 题 | 15 页 | [1 页](docs/preview/plc-a4.png) | 程序步骤、梯形图、时序图和顺序功能图 |
+
 ## 实际效果｜自动控制原理，96 道题
 
 这套题包括 30 道选择、25 道填空、5 道简答、6 道计算和 30 道判断。复习时用 **20 页大纲**逐题看解析，考前用 **1 张 A4** 回顾关键条件、公式和图形。
@@ -36,7 +41,41 @@
 
 </details>
 
-以上预览来自这门课已有的两份 Word 定稿，由 LibreOffice 渲染。页数会随题量、字体和使用的软件变化，尚未实际打印。一页放不下时，技能会保留完整题集并说明页数。
+自动控制原理示例取自已有的两份 Word 定稿，图片由 LibreOffice 渲染。
+
+## 实际效果｜PLC 控制，68 道题
+
+这门课有 **22 道填空、33 道选择、8 道简答和 5 道程序设计**。15 页大纲把题干、参考答案、程序和图放在一起。压到 1 张 A4 后，5 道程序设计题仍然各自带图。
+
+### 五道程序设计题怎么排进三栏？
+
+左栏集中看填空和选择。中栏从简答过渡到星三角启动和两台电机的顺序控制。右栏留给脉冲发生器、生产线计数和三台电机顺序启动，读每道题时都能就近对照程序和图。
+
+[![PLC 控制三栏稿，左栏是填空和选择，中栏有简答和两幅梯形图，右栏有脉冲时序、计数和顺序功能图](docs/preview/plc-sheet.png)](docs/preview/plc-sheet.png)
+
+[放大看三栏内容](docs/preview/plc-sheet.png)　·　[看完整 A4 和页底留白](docs/preview/plc-a4.png)　·　[直接跳到安装](#怎么安装)
+
+### 同一道脉冲题，怎么看程序和时序？
+
+程序设计第 3 题要求输出信号**先低 2 秒，再高 4 秒**，每 6 秒重复一次。看图底部的波形，第 2 秒上升、第 6 秒下降、第 8 秒再次上升。对着这三个时刻，就能检查自己有没有把两个定时器的时间写反。
+
+| 复习大纲 · 第 13 页节选 | 一页纸 · 右栏放大 |
+| :--- | :--- |
+| [![脉冲发生器原题、输入输出地址、定时器逻辑、梯形图和时序图](docs/preview/plc-steps.png)](docs/preview/plc-steps.png) | [![紧凑稿保留两个定时器的时间、停止复位条件、梯形图和两轮脉冲波形](docs/preview/plc-short.png)](docs/preview/plc-short.png) |
+| 逐段解释输出何时变化，写明停止和重新启动时的状态。 | 保留地址、定时参数和波形，遮住程序就能看图练习。 |
+
+<details>
+<summary>展开看 PLC 大纲整页，包括填空解析、简答得分点和顺序功能图</summary>
+
+| 第 1 页 · 填空与解析 | 第 10 页 · 简答与评分参考 | 第 15 页 · 三台电机顺序启动 |
+| :---: | :---: | :---: |
+| [![PLC 大纲首页，填空题逐空作答并解释原因](docs/preview/plc-page-1.png)](docs/preview/plc-page-1.png) | [![PLC 扫描过程、自锁与互锁等简答题的参考答案和评分要点](docs/preview/plc-page-10.png)](docs/preview/plc-page-10.png) | [![三台电机按顺序启动的步骤、输出条件和停止复位图](docs/preview/plc-page-15.png)](docs/preview/plc-page-15.png) |
+
+</details>
+
+PLC 示例取自 Skill 2.0 验收时制作的两份 Word，图片来自当时的 WPS 打印预览。程序图用于课程复习，未在真实 PLC 上运行。
+
+两门课都未实际打印。换字体或办公软件可能改变分页。遇到一页放不下的题库，技能会保留完整题集并说明实际页数。
 
 ## 怎么安装
 
