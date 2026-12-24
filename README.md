@@ -2,21 +2,41 @@
 
 把 **题库、课件或课堂照片**发给 Codex，得到两份可编辑的 Word。平时用**复习大纲**弄懂每一步，考前用 **A4 三栏一页纸**快速回忆公式、答案和易错条件。
 
-**[下载安装包](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/latest/download/course-review-builder.zip)** · [怎么安装](#怎么安装) · [第一次使用](#第一次使用) · [拿示例题试试](docs/preview/circuits.txt) · [版本记录](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases)
+**[下载安装包](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/latest/download/course-review-builder.zip)** · [怎么安装](#怎么安装) · [第一次使用](#第一次使用) · [用 15 道电路题试用](docs/preview/circuits.txt) · [版本记录](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases)
 
-## 同一套题，整理后长什么样？
+## 实际效果｜自动控制原理，96 道题
 
-用 [15 道自编电路题](docs/preview/circuits.txt) 试了一次。两份 Word 都保留了 **6 道填空、6 道选择、3 道计算**。下图截取自两份 Word 的 LibreOffice 预览，点击可放大。
+这套题包括 30 道选择、25 道填空、5 道简答、6 道计算和 30 道判断。复习时用 **20 页大纲**逐题看解析，考前用 **1 张 A4** 回顾关键条件、公式和图形。
 
-**考前一页纸 · 1 页**　按题型分三栏，题目和答案用不同颜色。看右栏第 1 题，已知条件、公式和代入过程都在两行里。
+### 一页纸怎么放下 96 道题？
 
-[![三栏稿上部，左栏是填空，中栏是选择，右栏是含代入步骤的计算题](docs/preview/sheet.png)](docs/preview/sheet.png)
+左栏放填空和选择，中栏放简答和计算第 1–3 题，右栏接着放计算第 4–6 题和判断。方框图、Bode 幅频图和根轨迹图都跟着对应的解题步骤走。
 
-**复习大纲 · 2 页**　同一道题展开后，先算串联总电阻，再用欧姆定律求电流。复习时能看清 2 A 是怎么算出来的。
+[![自动控制原理三栏稿的全部内容，展示五种题型、彩色题答、两幅方框图、Bode 幅频图和根轨迹图](docs/preview/control-sheet.png)](docs/preview/control-sheet.png)
 
-<img src="docs/preview/outline.png" width="660" alt="大纲第 2 页节选。2 Ω 和 4 Ω 串联，总电阻为 6 Ω。接上 12 V 电源，电流为 12 ÷ 6 = 2 A。">
+[放大看三栏内容](docs/preview/control-sheet.png)　·　[看完整 A4 和页底留白](docs/preview/control-a4.png)　·　[直接跳到安装](#怎么安装)
 
-页数取决于题量、插图和字体。一页放不下时，技能会保留完整题集并说明实际页数。此示例未在 WPS 中复核，也未实际打印。
+### 同一道计算题，大纲和一页纸各保留什么？
+
+看右栏的**计算第 6 题**。容易看错的地方是图里的 X 点，它在 G₄ **之前**。大纲解释这个位置为什么会影响答案，一页纸把它写在题目旁边，方便看到图就能想起第一步。
+
+| 复习大纲 · 第 16 页节选 | 一页纸 · 右栏放大 |
+| :--- | :--- |
+| [![大纲逐步辨认反馈点、列节点方程、消去中间量，并说明易错点](docs/preview/control-steps.png)](docs/preview/control-steps.png) | [![紧凑稿保留取样点 X、三路负反馈结构图、三步推导和结论](docs/preview/control-short.png)](docs/preview/control-short.png) |
+| 从反馈点开始，列方程、消去中间量，最后解释为什么不能把三个回路的分母直接相乘。 | 保留结构图，把推导压成三步。遮住绿色答案，就能对着图自己重做。 |
+
+<details>
+<summary>展开看大纲整页，包括选择题解析、Bode 图和根轨迹图</summary>
+
+点击任意一页放大。第 14 页下半部分写出根轨迹的作图步骤，第 15 页上方给出对应曲线，可以对照检查分离点和虚轴交点。
+
+| 第 1 页 · 题型与答案速查 | 第 14 页 · 幅频图与作图步骤 | 第 15 页 · 根轨迹与稳态误差 |
+| :---: | :---: | :---: |
+| [![大纲首页，含题量、复习顺序、选择题答案和逐题解析](docs/preview/control-page-1.png)](docs/preview/control-page-1.png) | [![Bode 幅频曲线、分段渐近线与下一题的根轨迹推导](docs/preview/control-page-14.png)](docs/preview/control-page-14.png) | [![根轨迹图，以及稳态误差题中课堂解法和稳定性条件的对照](docs/preview/control-page-15.png)](docs/preview/control-page-15.png) |
+
+</details>
+
+以上预览来自这门课已有的两份 Word 定稿，由 LibreOffice 渲染。页数会随题量、字体和使用的软件变化，尚未实际打印。一页放不下时，技能会保留完整题集并说明页数。
 
 ## 怎么安装
 
@@ -59,7 +79,7 @@ https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/latest/downl
 
 ## 第一次使用
 
-把题库拖进对话，支持 Word（.docx）、PDF、PowerPoint（.pptx）、图片和纯文本。有老师的答案、黑板照片或指定样张，也可以一并附上。手头没有题库？打开[这份示例](docs/preview/circuits.txt)，复制题目，粘贴到下面这段话后面。
+把题库拖进对话，支持 Word（.docx）、PDF、PowerPoint（.pptx）、图片和纯文本。有老师的答案、黑板照片或指定样张，也可以一并附上。手头没有题库？打开[另备的 15 道自编电路题](docs/preview/circuits.txt)，复制题目，粘贴到下面这段话后面。
 
 ```text
 $course-review-builder 帮我整理这份题库，做一份带解析的复习大纲和一页纸。
