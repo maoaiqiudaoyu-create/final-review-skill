@@ -1,0 +1,9 @@
+{
+  "version":"2.0.0",
+  "origin":"跨课程一页纸默认起稿值。单次任务值优先，最终以实页审查为准。",
+  "layout":{"font":"Heiti SC","body":5.5,"heading":9,"line":200,"after":8,
+            "margin":450,"top":170,"bottom":330,"gap":170,"outline_body":11,
+            "title_color":"0F4C81","cue_color":"C62418","choice_cue":"0F4C81",
+            "fill_color":"134EB7","choice_color":"A23D34","essay_color":"70428A",
+            "steps_color":"386422","judge_color":"134EB7"}
+}

@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "source": "可选工具与参考资料。每次使用前检查本地环境。",
+  "tiers": {
+    "A": "首版核心设计约束或现有能力",
+    "B": "按任务调用现有能力",
+    "C": "可选增强，需证据和授权",
+    "D": "首版不引入"
+  },
+  "use_modes": {
+    "design_reference": "参考规则或资料，不推定已加载或执行",
+    "skill_loaded": "宿主发现且许可加载时才读取实际规则",
+    "tool_invoked": "验证输入、权限及可用性后调用已发现的具体工具，保留实际结果与版本",
+    "user_manual": "标明用户待办，取得可绑定结果后方作验收证据"
+  },
+  "runtime_rules": [
+    "按任务只读相关条目。历史可用和验证记录不表示本宿主已安装、可调用或现行验证通过。",
+    "先查任务是否确需、目标格式、当前工具身份与能力、权限及输出证据，再调用。登记不授予读写权限、安装或外发权限。",
+    "只读任务仅使用能证明不会在课程目录写入的路径。不因缺工具而临时安装。可选增强需明确授权和验证。D 类首版不引入。",
+    "已发现的替代引擎只证明实际环境。不是目标引擎时不得给目标排版放行。PDFKit 只读实际 PDF，不生成 DOCX 实显。",
+    "没有可信结果时保存所获证据和待办，标未执行或证据不足。试验性结果不得扩展为生产能力。"
+  ],
+  "items": [
+    {
+      "id": "agent-vision",
+      "name": "Codex 当前可用的 Agent 视觉理解",
+      "kind": "host_capability",
+      "tier": "A",
+      "official": "https://platform.openai.com/docs/guides/images-vision",
+      "github": null,
+      "license_and_reuse": "服务条款，项目不分发模型",
+      "platform": "依宿主与会话能力",
+      "task": "图像理解、转录题目、生成带来源的公式候选",
+      "call_when": "仅在需要从图片提取且有图像读取能力时调用",
+      "fallback": "保留原图位置与疑点，分批或请用户提供可信文本",
+      "applies_to": [
+        "R01",
+        "Q01",
+        "Q04",
+        "Q08"
+      ],
+      "dependencies": "宿主视觉入口和已授权图片或页图"
+    },
+    {
+      "id": "python-stdlib",
+      "name": "Python 标准库",
+      "kind": "runtime",
+      "tier": "A",
+      "official": "https://docs.python.org/3/library/",
+      "github": null,
+      "license_and_reuse": "PSF License，按再分发条件",
+      "platform": "macOS / Windows，目标版本尚待双端验收",
+      "task": "JSON、SHA-256、受限OOXML处理、差分、清单与检查点",
+      "call_when": "已有可信题库或明确局部改动时，先运行确定性校验",
+      "fallback": "保留输入与变更建议，缺运行时明确标记自动校验未运行",
+      "applies_to": [
+        "R02",
+        "R03",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14"
+      ],
+      "dependencies": "1.0 校验器用 Python 3.9+ 标准库。2.0 排版使用 python-docx、lxml、Pillow，兼容渲染使用 soffice 和 pdfplumber，运行时实测"
+    },
+    {
+      "id": "wps",
+      "name": "WPS Office",
+      "kind": "tool",
+      "tier": "B",
+      "official": "https://www.wps.com/office-for-mac/",
+      "github": null,
+      "license_and_reuse": "专有软件，按当前用户许可使用，不随项目分发",
+      "platform": "macOS / Windows，Windows尚未验收",
+      "task": "目标引擎真实打开、预览与打印保存PDF",
+      "call_when": "用户要求真实版式，已有应用、可操作界面和已授权目的地",
+      "fallback": "安全关闭失败对话框，请用户打开或导出候选，版式证据不足时不盖章",
+      "applies_to": [
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "Q08",
+        "Q09"
+      ],
+      "dependencies": "可操作的目标 WPS。输入、输出及打开/导出均获准"
+    },
+    {
+      "id": "pdfkit",
+      "name": "Apple PDFKit",
+      "kind": "system_framework",
+      "tier": "B",
+      "official": "https://developer.apple.com/documentation/pdfkit",
+      "github": null,
+      "license_and_reuse": "Apple 系统框架，按SDK与系统许可使用，不随包分发",
+      "platform": "macOS，Windows无此本地后端",
+      "task": "PDF页数、页尺寸、文本层、页图及本地页面检查",
+      "call_when": "已有PDF输入或办公室应用真实导出的PDF",
+      "fallback": "PDF无文本层按页图检查或送批准OCR。无后端不声明视觉通过",
+      "applies_to": [
+        "R01",
+        "R04",
+        "R12",
+        "R13",
+        "Q08",
+        "Q09"
+      ],
+      "dependencies": "支持 PDFKit 的宿主接口和真实 PDF 字节"
+    },
+    {
+      "id": "docs-installed",
+      "name": "OpenAI Documents",
+      "kind": "skill",
+      "tier": "B",
+      "official": "https://learn.chatgpt.com/docs/build-skills",
+      "github": null,
+      "license_and_reuse": "插件随附许可，独立再分发许可未核",
+      "platform": "随Codex宿主与捆绑运行时",
+      "task": "DOCX读取、制作、局部编辑及逐页质量检查",
+      "call_when": "当前可发现且所需运行时与系统授权可用",
+      "fallback": "限定OOXML、WPS或审阅候选，保留失败和未验项",
+      "applies_to": [
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14"
+      ],
+      "dependencies": "实际发现且可加载的 Documents 能力、授权入口及相应格式能力"
+    },
+    {
+      "id": "pdf-installed",
+      "name": "OpenAI PDF",
+      "kind": "skill",
+      "tier": "B",
+      "official": "https://learn.chatgpt.com/docs/build-skills",
+      "github": null,
+      "license_and_reuse": "插件随附许可，独立再分发许可未核",
+      "platform": "随Codex宿主与捆绑运行时",
+      "task": "PDF读取、出页图、目视及表单检查",
+      "call_when": "任务涉及PDF且所需工具可用",
+      "fallback": "macOS优先已验证的 PDFKit，按需提供页图或标未验",
+      "applies_to": [
+        "R01",
+        "R04",
+        "R12",
+        "R13",
+        "Q08",
+        "Q09"
+      ],
+      "dependencies": "实际发现且可加载的 PDF 能力及获准输入"
+    },
+    {
+      "id": "creator-work",
+      "name": "OpenAI Work Skill Creator",
+      "kind": "skill",
+      "tier": "B",
+      "official": "https://learn.chatgpt.com/docs/build-skills",
+      "github": null,
+      "license_and_reuse": "宿主提供，外部分发许可未核",
+      "platform": "当前 ChatGPT Work 宿主",
+      "task": "设计、维护与验证个人Skill",
+      "call_when": "进入正式创建/维护阶段，有用户授权且宿主发现能力",
+      "fallback": "沿公开规范手工组织，在目标宿主验证发现与触发",
+      "applies_to": [
+        "维护"
+      ],
+      "dependencies": "宿主可发现的创作指导及独立维护授权"
+    },
+    {
+      "id": "vision-apple",
+      "name": "Apple Vision",
+      "kind": "system_framework",
+      "tier": "C",
+      "official": "https://developer.apple.com/documentation/vision/vnrecognizetextrequest",
+      "github": null,
+      "license_and_reuse": "Apple 系统框架，按SDK与系统许可使用，不随包分发",
+      "platform": "macOS，本项目不按 iOS 交付",
+      "task": "本地文字识别辅助，和公式语义处理分开",
+      "call_when": "仅专门验证或离线转录需要且桥接可用",
+      "fallback": "保留图源，回到宿主视觉与手工校核",
+      "applies_to": [
+        "R01"
+      ],
+      "dependencies": "Apple Vision 和可用桥接。不保证存在"
+    },
+    {
+      "id": "agentskills-spec",
+      "name": "Agent Skills 公开规范",
+      "kind": "spec",
+      "tier": "A",
+      "official": "https://agentskills.io/specification",
+      "github": "https://github.com/agentskills/agentskills",
+      "license_and_reuse": "参考代码 Apache-2.0，文档 CC-BY-4.0，按各目录声明",
+      "platform": "格式跨宿主，运行能力由宿主决定",
+      "task": "结构、命名、渐进披露和可选元数据",
+      "call_when": "设计时阅读",
+      "fallback": "用必填 name 和 description 提供最小入口",
+      "applies_to": [
+        "维护"
+      ],
+      "dependencies": "公开规范。只参照设计"
+    },
+    {
+      "id": "openai-creator-public",
+      "name": "OpenAI Codex skill-creator",
+      "kind": "skill_reference",
+      "tier": "B",
+      "official": "https://learn.chatgpt.com/docs/build-skills",
+      "github": "https://github.com/openai/skills",
+      "license_and_reuse": "技能目录 LICENSE.txt 为 Apache-2.0，分发需按许可证保留声明及修改记录",
+      "platform": "目标 Codex 宿主，依赖项按版本检查",
+      "task": "创作与基础结构校验方法",
+      "call_when": "先使用实际宿主自带的 creator，公开目录仅作参考",
+      "fallback": "自行检查结构并跑任务边界测试",
+      "applies_to": [
+        "维护"
+      ],
+      "dependencies": "公开说明。示例运行需要独立审批和合规来源"
+    },
+    {
+      "id": "anthropic-docx",
+      "name": "Anthropic DOCX Skill",
+      "kind": "skill_reference",
+      "tier": "D",
+      "official": "https://github.com/anthropics/skills/blob/main/skills/docx/SKILL.md",
+      "github": "https://github.com/anthropics/skills",
+      "license_and_reuse": "仅用作设计参考。复用前单独核对所选版本及其依赖的许可。",
+      "platform": "文档示例面向其宿主。脚本依赖与 Codex 运行条件待核",
+      "task": "读/建/改分流、跨run定位、包验证、渲染复看、批注与修订处理",
+      "call_when": "本版只借鉴流程设计。代码复用需固定提交、逐文件许可核验、保留版权许可与适用NOTICE并说明改动",
+      "fallback": "OpenAI Documents、限定OOXML与目标应用检查",
+      "applies_to": [
+        "维护"
+      ],
+      "dependencies": "仅公开设计和许可核查。首版不引入"
+    },
+    {
+      "id": "paddleocr",
+      "name": "PaddleOCR",
+      "kind": "component",
+      "tier": "C",
+      "official": "https://www.paddleocr.ai/",
+      "github": "https://github.com/PaddlePaddle/PaddleOCR",
+      "license_and_reuse": "代码 Apache-2.0，权重和附带依赖另核",
+      "platform": "按具体模型与推理后端核 Mac arm64 / Windows",
+      "task": "批量文字、版面、公式辅助识别",
+      "call_when": "独立盲测证明准确率、效率或离线性缺口后，按最轻后端选型",
+      "fallback": "Agent小批直读、保留图源与人工核验",
+      "applies_to": [
+        "R01"
+      ],
+      "dependencies": "分别核运行时、模型、平台、隐私及输出误差"
+    },
+    {
+      "id": "python-docx",
+      "name": "python-docx",
+      "kind": "component",
+      "tier": "C",
+      "official": "https://python-docx.readthedocs.io/",
+      "github": "https://github.com/python-openxml/python-docx",
+      "license_and_reuse": "MIT，保留许可及版权声明，lxml 等依赖单查",
+      "platform": "Python，macOS/Windows需核目标解释器和依赖",
+      "task": "生成新稿、编辑常规对象",
+      "call_when": "确有生成与维护优势且通过回归时可用。复杂旧稿以限定OOXML为先",
+      "fallback": "Python 标准库的受限OOXML与现有文档能力",
+      "applies_to": [
+        "R05",
+        "R06",
+        "R14"
+      ],
+      "dependencies": "可用库和获准新建场景。复杂文档保真另验"
+    },
+    {
+      "id": "pypdfium2",
+      "name": "pypdfium2",
+      "kind": "component",
+      "tier": "C",
+      "official": "https://pypdfium2.readthedocs.io/",
+      "github": "https://github.com/pypdfium2-team/pypdfium2",
+      "license_and_reuse": "绑定 Apache-2.0 OR BSD-3-Clause。分发 PDFium 二进制及其随附第三方声明须单独核验",
+      "platform": "发布有 macOS arm64/x86_64 与 Windows 多架构包",
+      "task": "跨平台PDF渲染与读取",
+      "call_when": "PDFKit不可用或Windows需要自动出页图且运行方式通过验证时",
+      "fallback": "已有PDF工具或人工页图，不能承担 DOCX→PDF",
+      "applies_to": [
+        "R01",
+        "R12",
+        "R13",
+        "Q08"
+      ],
+      "dependencies": "兼容的运行时及真实 PDF。仅查验 PDF"
+    },
+    {
+      "id": "libreoffice",
+      "name": "LibreOffice Writer",
+      "kind": "component",
+      "tier": "C",
+      "official": "https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html",
+      "github": "https://github.com/LibreOffice/core",
+      "license_and_reuse": "MPL-2.0 主许可，含 Apache-2.0 及其他依赖，分发另审",
+      "platform": "macOS / Windows / Linux，字体与目标应用差异待测",
+      "task": "备选 Office 渲染和无界面转换",
+      "call_when": "已有安装或后续授权，隔离输出，验证是否适合目标读者使用的引擎",
+      "fallback": "目标WPS/Word或人工导出，缺目标引擎时标视觉未完成",
+      "applies_to": [
+        "R07",
+        "R08",
+        "R09",
+        "R12",
+        "R13",
+        "Q08"
+      ],
+      "dependencies": "实际可用的引擎和指定/获准的导出设置。代理和目标分别登记"
+    }
+  ]
+}
