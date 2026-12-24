@@ -139,7 +139,7 @@ source .venv/bin/activate
 python -m pip install \
   -r requirements.txt
 cd course-review-builder/scripts
-python -B crb.py route "帮我整理一下" \
+python -B crb.py route "整理题库" \
   --context --attachment
 ```
 
