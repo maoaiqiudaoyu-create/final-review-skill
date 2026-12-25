@@ -104,6 +104,24 @@ def guard_answer(pkg, key, new):
         require(new.startswith(('√','×')), '判断答案须保留判断标志')
 
 
+def extra_answer_checks(pkg,key,new):
+    """For a simple outline choice, validate the actual option-letter pairing."""
+    if not pkg.title.endswith(' · 复习大纲'):return
+    hit=re.fullmatch(r'([A-Z])　(.+)',new)
+    if not hit:return
+    lines=[]
+    for p in pkg.book[key][1:]:
+        line=plain(p)
+        if line.startswith('参考答案　'):break
+        lines.append(line)
+    items=re.split(r'(?:^|[　\s]+)([A-Z])[.、．)）]\s*','　'.join(lines))
+    values=dict(zip(items[1::2],items[2::2]))
+    if values:
+        from crb_scan import norm
+        require(hit[1] in values and norm(values[hit[1]]).rstrip('。；')==norm(hit[2]).rstrip('。；'),
+                '选项字母与该稿选项文字不对应')
+
+
 def locate(pkg, target):
     items = target.split('/')
     if len(items) == 2 and items[1] == 'answer' and BOOKMARK.fullmatch(items[0]):
@@ -282,8 +300,15 @@ def field_edits(base, user, plan, allowed, images, donor=None):
         b, field = locate(base, name)
         check_positions(base,user,name)
         u, _ = locate(user, name)
-        if name.endswith('/answer'):
-            guard_answer(user,name.split('/')[0],new)
+        key=name.split('/')[0]
+        if field=='text' and BOOKMARK.fullmatch(key):
+            try:is_answer=u is answer(user,key)
+            except ValueError:is_answer=False
+            if name.endswith('/answer') or is_answer:
+                guard_answer(user,key,new)
+                extra_answer_checks(user,key,new)
+            elif user.title.endswith(' · 考前速查') and plain(u).endswith(('→','：')):
+                require(isinstance(new,str) and new.endswith(plain(u)[-1]),'题眼须保留题答分隔符')
         require((u,field) not in touched, '重复定位同一属性')
         touched.add((u,field))
         require(old == get(base,b,field), '共同基线旧值未命中 '+name)
@@ -316,7 +341,61 @@ def field_edits(base, user, plan, allowed, images, donor=None):
         selected = restored.find(path)
         selected.getparent().replace(selected, original_node)
     require(canonical(restored) == original, '局改触及非授权文字或属性')
-    return check, {'changes': [name for name,*rest in changes], 'undo_verified': True}
+    names=[name for name,*rest in changes]
+    return check, {'changes':names, 'undo_verified': True,
+                   'operations':[op for op in plan if op['target'] in names]}
+
+
+def undo_changes(base,user,donor,allowed,receipt):
+    """Revert only fields from the preceding applied operation, keeping subsequent manual edits."""
+    require(receipt.get('candidate') and receipt.get('before_sha256')==sha(donor.raw)
+            and receipt.get('candidate_sha256')==sha(base.raw) and donor.title==base.title==user.title,
+            '撤销须绑定上次实际应用的回执与前后两份原稿')
+    require(receipt['target'] in ('patch','sync','undo'),'不允许用局部撤销代替整稿回退')
+    structural=receipt.get('actions',{})
+    names=({key+'/'+op for key,op in structural.items()} if structural else set(receipt.get('changes',[])))
+    wanted=set(allowed)
+    require(wanted and wanted<=names,'撤销越过上次变更范围')
+    if sha(user.raw)==sha(base.raw) and wanted==names:
+        # No intervening work and the user named the complete change set.
+        # Replay the original change before admitting a byte-exact shortcut.
+        if structural:
+            replay,_=merge(Package(donor.raw),Package(donor.raw),base,allowed)
+        else:
+            images={}
+            for key in names:
+                if key.endswith('/image'):
+                    n,_=locate(donor,key)
+                    path=donor.root.getroottree().getelementpath(n)
+                    image=base.blob(base.root.find(path))
+                    images[sha(image)]=image
+            replay,_=field_edits(Package(donor.raw),Package(donor.raw),receipt['operations'],allowed,images)
+        require(replay.parts==base.parts,
+                '回执与上次变动不符，拒绝撤销')
+        return donor,dict(undone=allowed,undo_verified=True)
+    if structural:
+        reverse={'move':'move','add':'delete','delete':'add','sync':'sync'}
+        targets=[k+'/'+reverse[op] for k,op in structural.items() if k+'/'+op in wanted]
+        require(not receipt.get('moved_cuts'),'上次曾移动分栏，须单独重新定位')
+        check,report=merge(base,user,donor,targets)
+    else:
+        ops={op['target']:op for op in receipt['operations']}
+        plan=[];images={}
+        for key in allowed:
+            prior=ops[key]
+            node,field=locate(donor,key)
+            require(get(donor,node,field)==prior['old'],'撤销时原稿旧值未匹配')
+            target=key
+            if re.fullmatch(r'p[0-9]+-[0-9a-f]{16}',key.split('/')[0]):
+                i=int(key.split('-')[0][1:])
+                target=legacy_key(i,base.paras[i-1])+'/'+key.split('/',1)[1]
+            after,_=locate(base,target)
+            require(get(base,after,field)==prior['new'],'撤销时上次新值未匹配')
+            if field=='image':images[prior['old']]=donor.blob(node)
+            plan.append(dict(target=target,old=prior['new'],new=prior['old']))
+        check,report=field_edits(base,user,plan,[op['target'] for op in plan],images)
+    report.update(undone=allowed,undo_verified=True)
+    return check,report
 
 
 def compare_pages(user, candidate, directory):
@@ -374,7 +453,11 @@ def run(args):
         require(len(set(args.allow)) == len(args.allow) and all(x.strip() for x in args.allow), '白名单重复或为空')
         base = Package(freeze(args.base, '.docx', args.base_sha256))
         require(base.title == user.title, '共同基线与当前稿版本不同')
-        if args.action == 'patch':
+        if args.action=='undo':
+            donor=Package(freeze(args.donor,'.docx',args.donor_sha256))
+            receipt=json.loads(freeze(args.receipt,'.json').decode('utf8'),object_pairs_hook=unique_fields)
+            check,report=undo_changes(base,user,donor,args.allow,receipt)
+        elif args.action == 'patch':
             plan = json.loads(freeze(args.plan,'.json').decode('utf8'), object_pairs_hook=unique_fields)
             require(set(plan) == {'base_sha256','current_sha256','operations'}
                     and plan['base_sha256'] == args.base_sha256 and plan['current_sha256'] == args.sha256,
@@ -383,7 +466,7 @@ def run(args):
             check, report = field_edits(base, user, plan['operations'], args.allow, images)
         else:
             donor = Package(freeze(args.donor, '.docx', args.donor_sha256))
-            if any(n.endswith(('/add','/delete','/sync')) for n in args.allow):
+            if any(n.endswith(('/add','/delete','/sync','/move')) for n in args.allow):
                 check, report = merge(base, user, donor, args.allow)
             elif any(n.endswith('/bridge') for n in args.allow):
                 check, report = answer_bridge(base,user,donor,args.allow)
@@ -391,7 +474,13 @@ def run(args):
                 check, report = field_edits(base, user, [], args.allow, {}, donor)
     verify()
     require(sha(check.raw) != args.sha256, '无需生成相同副本')
-    report.update(inputs={str(p):v for p,v in inputs.items()}, candidate_sha256=sha(check.raw),
+    from crb_delta import word_changes
+    before=Package(user.raw)
+    if args.action!='restore':
+        report['manual']=word_changes(base,before)
+        report['base_sha256']=args.base_sha256
+    report['delta']=word_changes(before,check)
+    report.update(before_sha256=args.sha256,authorized=args.allow,inputs={str(p):v for p,v in inputs.items()}, candidate_sha256=sha(check.raw),
                   changed_parts=sorted(k for k in original.keys()|check.parts.keys() if original.get(k)!=check.parts.get(k)),
                   target=args.action, candidate=None, release_allowed=False, visual_review='required')
     if args.apply:
@@ -410,7 +499,7 @@ def run(args):
 def parse(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest='action',required=True)
-    for action in ('inspect','patch','sync','restore'):
+    for action in ('inspect','patch','sync','undo','restore'):
         cli = sub.add_parser(action)
         cli.add_argument('current',type=Path)
         if action == 'inspect':
@@ -420,9 +509,11 @@ def parse(argv=None):
         cli.add_argument('--apply',action='store_true')
         cli.add_argument('--out',type=Path)
         cli.add_argument('--proof',type=Path,help='fresh directory for before/after compatibility previews')
-        if action in ('patch','sync'):
+        if action in ('patch','sync','undo'):
             cli.add_argument('--base',type=Path,required=True)
             cli.add_argument('--base-sha256',required=True)
+        if action=='undo':
+            cli.add_argument('--receipt',type=Path,required=True)
         if action == 'patch':
             cli.add_argument('--plan',type=Path,required=True)
             cli.add_argument('--image',type=Path,action='append',default=[])

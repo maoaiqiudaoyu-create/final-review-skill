@@ -2,7 +2,7 @@
 
 Codex 把题库、课件或照片整理成**带解析的大纲**和 **A4 三栏一页纸**，均可用 Word 编辑。
 
-**[安装](#怎么安装)** · **[使用](#第一次使用)** · [下载 ZIP](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/latest/download/course-review-builder.zip) · [试用题库](docs/preview/circuits.txt)
+**[安装](#怎么安装)** · **[使用](#第一次使用)** · [下载 ZIP](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/latest/download/course-review-builder.zip) · [试用题库](docs/preview/circuits.txt) · [v3.0.0](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/tag/v3.0.0)
 
 | 自动控制原理<br>96 题 · 20 页大纲 | PLC 控制<br>68 题 · 15 页大纲 |
 | :---: | :---: |
@@ -24,7 +24,9 @@ Codex 把题库、课件或照片整理成**带解析的大纲**和 **A4 三栏�
 ```
 
 <details>
-<summary>手动安装与排查</summary>
+<summary>从 2.0 升级、手动安装与排查</summary>
+
+**升级到 3.0**　先把旧技能文件夹备份到技能目录以外，再放入新版。保留原有课程文件和工作记录。如果自定义过偏好，逐项对照新版配置迁移。请在使用的 Python 环境中按新版依赖清单补装 `numpy` 和 `python-pptx`。
 
 [下载 ZIP](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/latest/download/course-review-builder.zip) 后解压，把包含 `SKILL.md` 的整个 `course-review-builder` 文件夹复制到课程目录下的 `.agents/skills/`。已有同名目录请先备份，解压包里的 `requirements.txt` 留作安装依赖用。
 
@@ -53,13 +55,14 @@ $course-review-builder
 计算题写清公式、代入和单位，标出疑点。
 ```
 
-通过检查的 Word 放在课程的 `output/`，试排稿和预览在 `work/`。一页放不下时会保留全部题目并说明页数。
+通过检查的 Word 放在课程的 `output/`，试排稿和预览在 `work/`。未完成 WPS 实页核对时会保留待验稿。一页放不下时会保留全部题目并说明页数。
 
 <details>
 <summary>更多用法 · 查漏、讲题、改稿和打印</summary>
 
 | 你的目标 | 可以直接发给 Codex 的话 |
 | --- | --- |
+| 继续上次制作 | 从上次的工作目录继续制作复习大纲和一页纸。 |
 | 只做打印稿 | 帮我生成最终打印版，只要 A4 三栏一页纸。 |
 | 查新题 | 对比这两份题库，列出新增题和只换了数字的变式，先别改文件。 |
 | 学会一道题 | 讲解第 3 道计算题。第一行写什么？如果时间改成 5 分钟，哪一步要变？ |
@@ -86,7 +89,7 @@ $course-review-builder
 | :---: | :---: | :---: |
 | [![大纲首页，含题量、复习顺序、选择题答案和逐题解析](docs/preview/control-page-1.png)](docs/preview/control-page-1.png) | [![Bode 幅频曲线、分段渐近线与下一题的根轨迹推导](docs/preview/control-page-14.png)](docs/preview/control-page-14.png) | [![根轨迹图，以及稳态误差题中课堂解法和稳定性条件的对照](docs/preview/control-page-15.png)](docs/preview/control-page-15.png) |
 
-图片取自两份 Word 定稿的 LibreOffice 预览，未实际打印。
+这是此前完成的课程样张，页数来自当时的 LibreOffice 预览，未实际打印。
 
 </details>
 
@@ -150,9 +153,9 @@ python -B crb.py route "整理题库" \
 <details>
 <summary>开发者文档和测试命令</summary>
 
-[技能入口](course-review-builder/SKILL.md) · [制作流程](course-review-builder/references/production.md) · [排版参数](course-review-builder/references/defaults.json) · [偏好设置](course-review-builder/references/preferences.json) · [验收规则](course-review-builder/references/quality-gates.md)
+[技能入口](course-review-builder/SKILL.md) · [自动制作与恢复](course-review-builder/references/automation.md) · [核对题库与局改](course-review-builder/references/delta.md) · [专业复算](course-review-builder/references/science.md) · [制作流程](course-review-builder/references/production.md) · [排版参数](course-review-builder/references/defaults.json) · [偏好设置](course-review-builder/references/preferences.json) · [验收规则](course-review-builder/references/quality-gates.md)
 
-在源码仓库根目录运行。测试使用三道临时自编题，覆盖请求识别、选项不一致、原件变更、双稿生成与回读、禁止覆盖。第二条命令还会调用 LibreOffice。
+在源码仓库根目录运行。测试使用自编资料，覆盖任务范围、中断续做、选项换序、单位复算、课件清点、课程偏好隔离、双稿生成和回读。第二条命令还会调用 LibreOffice。
 
 ```sh
 python -B -m unittest \

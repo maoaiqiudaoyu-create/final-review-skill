@@ -93,7 +93,7 @@ def capture(source,parent):
         step('preflight')
         cmd(['open','-g','-a',app,copy])
         state('doc')
-        time.sleep(.65)
+        time.sleep(1.8)
         step('screen')
         step('preview')
         state('preview')
@@ -112,12 +112,16 @@ def capture(source,parent):
         step('set-name')
         time.sleep(.35)
         visited=set()
+        fallback=0
         for _ in range(len(directory.parts)+2):
             result=step('next-folder')
             if result=='ready':break
-            require(result not in visited,'另存位置无法唯一确认，停止保存')
+            if result in visited:
+                fallback+=1
+                result=step('ancestor-'+str(fallback))
+                if result=='ready':break
             visited.add(result)
-            time.sleep(.2)
+            time.sleep(.4)
         else:raise ValueError('没有到达指定临时目录')
         step('save-pdf')
         state('doc')

@@ -6,7 +6,7 @@ from crb_scan import digest
 from crb_bank import load, Bank
 from crb_edit import ordinary, unlocked
 from crb_wps import capture
-from one_page import create_candidate, require
+from one_page import require
 
 REVIEW=('originals','derivations','conditions','figures_and_formulas','scope_and_versions')
 VISUAL=('page_edges','type_and_symbols','questions_and_figures','last_line','preview_scale')
@@ -71,6 +71,10 @@ def template(root,dest,proofs,work=None):
             proofs[kind]=Path(capture(doc,work)['report'])
         proof=proofs[kind].absolute()
         info=wps_check(proof,s['sha256'],kind=='sheet')
+        if r.get('version')=='3.0.0':
+            observed=load(proof)
+            require(observed.get('preview_pages')==observed['panel_pages'],'没有完整 WPS 预览页数')
+            require(observed['version']==r['environment']['tools'].get('wps_version'),'WPS 版本变化，需重验')
         checks=VISUAL+(SHEET if kind=='sheet' else ())
         plan['files'][kind]=dict(info,proof=str(proof),review={k:'' for k in checks},pages_seen=[])
     return plan
@@ -80,21 +84,28 @@ def validate_notes(notes,expected):
     for key,n in notes.items():
         require(isinstance(n,str) and len(n.strip())>=4 and not re.search('未验|待验|待查|未通过|待复核|TODO|未处理',n,re.I),'需真实复核 '+key)
 
-def deliver(root,dest,review,output,origins,mode,tag=''):
+def deliver(root,dest,review,output,origins,mode,tag='',resume=False):
+    from crb_transaction import publish
     ordinary(root);ordinary(dest);ordinary(output);ordinary(review)
     require(output.name=='output' and output.is_dir(),'只可选择已确认的课程 output 目录')
     require(not output.resolve().is_relative_to(dest.resolve()),'成品与试排须分开')
     require(re.fullmatch(r'[A-Za-z0-9一-龥._（）-]{0,35}',tag),'版本标记含路径或非法字符')
+    files={review:digest(review)}
     plan=load(review)
     require(plan['mode']==mode,'交付范围与本次授权不符')
     spec=template(root,dest,{k:Path(f['proof']) for k,f in plan['files'].items()})
     for field in ('revision','receipt','mode'):require(plan[field]==spec[field],'过期验收 '+field)
     require(spec['files'].keys()==plan['files'].keys(),'验收与交付项不一致')
     validate_notes(plan['review'],spec['review'])
-    b=Bank(root,load(dest/'receipt.json')['layout_layers']['current'])
+    receipt=dest/'receipt.json'
+    files[receipt]=spec['receipt']
+    r=load(receipt)
+    override=r['layout_layers']['current']
+    b=Bank(root,override)
+    origins=list(origins)
     require(b.rev==plan['revision'] and origins and not b.verify_sources(origins),'题库或来源已变化')
     todo=[]
-    for kind,s in load(dest/'receipt.json')['selected'].items():
+    for kind,s in r['selected'].items():
         f=plan['files'][kind];expected=spec['files'][kind]
         require(f['pages_seen']==expected['numbered_pages'],'未逐页实看 '+kind)
         for key in expected:
@@ -102,15 +113,25 @@ def deliver(root,dest,review,output,origins,mode,tag=''):
         validate_notes(f['review'],expected['review'])
         p=bound(dest/'candidates',s['name'],f['docx'])
         target=output/(p.stem+tag+'.docx')
-        require(unlocked(p) and unlocked(target) and not target.exists() and not target.is_symlink(),'目标已存在或文档占用 '+target.name)
+        require(unlocked(p) and unlocked(target) and (resume or not target.exists()) and not target.is_symlink(),'目标已存在或文档占用 '+target.name)
         todo.append((p,target,f['docx']))
-    result={}
-    for p,target,h in todo:
-        require(unlocked(p) and unlocked(target) and digest(p)==h,'文档在发布前已变化')
-        data=p.read_bytes()
-        from hashlib import sha256
-        require(sha256(data).hexdigest()==h,'候选在读取时变化')
-        create_candidate(target,data)
-        require(digest(target)==h,'成品摘要异常')
-        result[target.name]=h
-    return dict(release_allowed=True,created=result,physical_print=False)
+        proof=Path(expected['proof'])
+        files[proof]=expected['wps_sha256']
+        proof_dir=proof.parent
+        wps=load(proof)
+        for suffix,k in (('.docx','copy_sha256'),('.pdf','pdf_sha256')):
+            files[proof_dir/(proof_dir.name+suffix)]=wps[k]
+        for name,h in wps['screenshots'].items():files[course_path(proof_dir,name)]=h
+        for page in wps['pages']:
+            files[course_path(proof_dir,page['image'])]=page['sha256']
+            if 'gray' in page:files[course_path(proof_dir,page['gray'])]=page['gray_sha256']
+        trial=s['trial']
+        sub='retry' if trial=='sheet_fit' else 'preview'
+        files[dest/'work'/sub/(trial+'.pdf')]=r['attempts'][trial]['visual']['pdf_sha256']
+
+    def guard():
+        require(all(ordinary(p).is_file() and digest(p)==h for p,h in files.items()),'验收凭据过期，请从当前实际文件复核')
+        require(Bank(root,override).rev==spec['revision'] and not b.verify_sources(origins),'题库、校订或来源已变化')
+
+    binding=dict(receipt=spec['receipt'],review=files[review],revision=spec['revision'],mode=mode)
+    return publish(todo,dest,binding,guard,resume)

@@ -8,6 +8,7 @@ from check_content import course_path, path_parts
 from one_page import unique_fields, require
 from crb_scan import norm, digest
 from crb_text import canonical_math
+from crb_science import check_bindings,check_proofs
 
 KINDS='填空 选择 名词解释 简答 计算 作图 程序设计 综合应用 判断'.split()
 ROOT=Path(__file__).resolve().parents[1]
@@ -44,6 +45,16 @@ def config(*layers):
 def profile(root,course,override=None):
     pref=load(ROOT/'references/preferences.json')
     layers={'personal':pref['personal']['layout'],'course':pref['courses'].get(course,{}).get('layout',{})}
+    log=course_path(root,'preference-events.json')
+    if log.exists():
+        from crb_preference import layers as history
+        records=history(log,course)
+        combined={}
+        for level in ('personal','course'):
+            combined[level]=layers[level]
+            for group in [level,*(level+'/'+k for k in KINDS)]:
+                if group in records:combined['feedback/'+group]=records[group]
+        layers=combined
     for name,f in [('local','course-config.json'),('sample','sample-config.json')]:
         path=course_path(root,f)
         if path.exists():
@@ -143,6 +154,7 @@ def check_pair(q,a):
         check_slots(q['question'],q.get('slots'),a['answer'],a['short'],q.get('slot_count'))
     if 'expected' in q:
         require(norm(q['expected'])==norm(a['answer']),'与独立答案不一致')
+    check_bindings(q,a)
     for step in q.get('require_steps',[]):
         require(any(norm(step) in norm(s) for s in a.get('steps',[])),'遗漏步骤 '+step)
     if k=='程序设计':
@@ -156,7 +168,7 @@ def check_pair(q,a):
         require(q.get('dual_terms') and all(norm(t) in short and norm(t) in full for t in q['dual_terms']),'争议条件未同时保留')
 
 class Bank:
-    def __init__(self,root,override=None):
+    def __init__(self,root,override=None,cache=None):
         self.root=root.resolve(strict=True)
         self.source=load(course_path(self.root,'source.json'))
         self.answers=load(course_path(self.root,'answers.json'))
@@ -196,6 +208,14 @@ class Bank:
             except (ValueError,KeyError,TypeError) as e:raise ValueError(f'{uid} {e}') from e
         self.cfg,self.locked,self.layers=profile(self.root,self.course,override)
         self.rev=fingerprint([self.source,self.answers,self.cfg,self.layers])
+        proof_path=course_path(self.root,'proofs.json')
+        self.proofs={}
+        if proof_path.exists():
+            evidence=load(proof_path)
+            self.proofs=check_proofs(self,evidence,cache)
+            self.rev=fingerprint([self.rev,evidence])
+        elif self.source.get('require_proofs'):
+            raise ValueError('声明了独立核验但缺 proofs.json')
         self.breaks=self.answers.get('break_before',[])
         custom=self.answers.get('sheet_order')
         if custom is not None:
@@ -203,6 +223,11 @@ class Bank:
             seq=[KINDS.index(self.q[k]['kind']) for k in custom]
             require(seq==sorted(seq),'单页顺序打散了题型')
         order=self.order(True)
+        policy=load(ROOT/'references/preferences.json')['courses'].get(self.course,{}).get('fixed_sheet')
+        if policy and self.counts==policy['counts'] and fingerprint(self.source['sources'])==policy['source_set'] and 'sample' not in self.layers:
+            cuts=[[u for u in order if self.q[u]['kind']==kind][n-1] for kind,n in policy['start_columns']]
+            require(not self.breaks or self.breaks==cuts,'核定原题组的分栏发生变化')
+            self.breaks=cuts
         require(len(set(self.breaks))==len(self.breaks)<=2 and all(u in order[1:] for u in self.breaks)
                 and sorted(self.breaks,key=order.index)==self.breaks,'分栏点不合法')
 

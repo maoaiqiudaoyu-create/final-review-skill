@@ -159,6 +159,14 @@ def describe(block, pkg):
     return result
 
 
+def shape(block,pkg):
+    """Structural sync imports content only. Styles and images are separate authorizations."""
+    masked=deepcopy(block)
+    for p in masked:
+        for t in p.iter(qn('w:t'),qn('m:t')):t.text='.'
+    return describe(masked,pkg)
+
+
 def heading(kind, count, index):
     suffix = '' if kind in ('名词解释', '综合应用') else '题'
     return f'{"一二三四五六七八九"[index]}、{kind}{suffix}（{count} 题）'
@@ -251,20 +259,30 @@ def merge(base, user, donor, allowed):
     requested = {}
     for name in allowed:
         key, op = name.split('/')
-        require(BOOKMARK.fullmatch(key) and op in ('add','delete','sync') and key not in requested,
+        require(BOOKMARK.fullmatch(key) and op in ('add','delete','sync','move') and key not in requested,
                 '结构同步须逐题授权')
         requested[key] = op
     common = user.book.keys() & donor.book.keys()
-    require([k for k in user.book if k in common] == [k for k in donor.book if k in common] and
-            all(u.labels[k][0] == d.labels[k][0] for k in common), '不得移动现有题目或变更其分组')
+    moved={k for k,op in requested.items() if op=='move'}
+    stable=common-moved
+    require(moved<=common and [k for k in u.ids if k in d.ids]==[k for k in d.ids if k in u.ids] and
+            [k for k in user.book if k in stable] == [k for k in donor.book if k in stable] and
+            all(u.labels[k][0] == d.labels[k][0] for k in common), '不得移动未授权题目或变更其分组')
+    if moved:
+        require(set(requested.values())=={'move'} and user.book.keys()==donor.book.keys(),
+                '调序须单独执行，禁止隐含增加或删除')
+        old_sequence=list(user.book);new_sequence=list(donor.book)
+        require(all(old_sequence.index(k)!=new_sequence.index(k) for k in moved),'调序目标未移动')
     require({k for k, op in requested.items() if op == 'add'} == donor.book.keys()-common and
             {k for k, op in requested.items() if op == 'delete'} == user.book.keys()-common,
             '提案存在越界增删')
     for key, op in requested.items():
-        if op != 'add':
+        if op not in ('add','move'):
             require(key in user.book and describe(user.book[key], user) == describe(base.book[key], base),
                     '目标题块已有人工修改，保留现稿 '+key)
         if op == 'sync':
+            require(key in common and shape(user.book[key],user)==shape(donor.book[key],donor),
+                    '同步存在图片或格式变化，须逐项授权 '+key)
             require(describe(user.book[key],user) != describe(donor.book[key],donor),
                     '题块内容相同，无需重写 '+key)
     # If the user deletes the first question of a column, keep the break with
@@ -272,7 +290,9 @@ def merge(base, user, donor, allowed):
     cuts = {}
     sequence = list(user.book)
     for old, paragraph in u.breaks.items():
-        moved = next((k for k in sequence[sequence.index(old):] if k in common), None)
+        # During a move retain the physical column slots rather than donor cuts.
+        moved = (list(donor.book)[sequence.index(old)] if 'move' in requested.values() else
+                 next((k for k in sequence[sequence.index(old):] if k in common), None))
         require(moved and moved not in cuts and moved != next(iter(donor.book)),
                 '整栏被删空，须重新确定分栏')
         cuts[moved] = paragraph

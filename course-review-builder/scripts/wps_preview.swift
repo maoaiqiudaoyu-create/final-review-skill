@@ -117,10 +117,22 @@ if ["preview","close","panel"].contains(action) {
     func choices(_ label:String)->[AXUIElement]{
         columns.filter{str($0,"AXRole")=="AXTextField" && str($0,"AXValue")==label}
     }
-    if action=="next-folder" {
+    if action=="next-folder" || action.hasPrefix("ancestor-") {
         if curr==stem {print("ready");exit(0)}
         // Open only a named ancestor of our private scratch directory.
-        guard let next=path.reversed().first(where:{$0 != curr && choices($0).count==1}) else {stop("请选择已授权桌面工作目录，不使用键盘输入路径")}
+        // Last location can be e.g. another version's results/wps. Never
+        // infer that equal ancestor names refer to the same directory.
+        let candidates: [String]
+        if choices(stem).count==1 { candidates=[stem] }
+        else if action.hasPrefix("ancestor-"),let counter=Int(action.dropFirst(9)) {
+            let matches=path.dropLast().reversed().filter{$0 != curr && choices($0).count==1}
+            guard counter>=0, counter < matches.count else{stop("无法安全定位目录")}
+            candidates=[matches[counter]]
+        }
+        else if let i=path.firstIndex(of:curr),i+1 < path.count, choices(path[i+1]).count==1 {
+            candidates=[path[i+1]]
+        } else { candidates=Array(path.dropLast().reversed()) }
+        guard let next=candidates.first(where:{$0 != curr && choices($0).count==1}) else {stop("请选择已授权桌面工作目录，不使用键盘输入路径")}
         let folder=choices(next)[0]
         print("folder",path.firstIndex(of:next)!)
         _=AXUIElementPerformAction(folder,"AXOpen" as CFString)
