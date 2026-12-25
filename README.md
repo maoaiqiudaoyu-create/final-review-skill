@@ -4,10 +4,12 @@ Codex 把题库、课件或照片整理成**带解析的大纲**和 **A4 三栏�
 
 **[安装](#怎么安装)** · **[使用](#第一次使用)** · [下载 ZIP](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/latest/download/course-review-builder.zip) · [试用题库](docs/preview/circuits.txt) · [v3.0.0](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/tag/v3.0.0)
 
-| 自动控制原理<br>96 题 · 20 页大纲 | PLC 控制<br>68 题 · 15 页大纲 |
+**3.0 实际效果** · 两份一页纸均为 A4 单面。下图截取 WPS 预览的内容区，点击下方链接查看整页。
+
+| 自动控制原理<br>96 题 · 16 页大纲 | PLC 控制<br>68 题 · 15 页大纲 |
 | :---: | :---: |
 | [<img src="docs/preview/control-sheet.png" width="340" alt="自动控制原理三栏稿，含方框图、Bode 图和根轨迹，点击放大">](docs/preview/control-sheet.png) | [<img src="docs/preview/plc-sheet.png" width="340" alt="PLC 三栏稿，含梯形图、时序图和顺序功能图，点击放大">](docs/preview/plc-sheet.png) |
-| [大纲节选](docs/preview/control-steps.png) · [一页纸](docs/preview/control-a4.png) | [大纲节选](docs/preview/plc-steps.png) · [一页纸](docs/preview/plc-a4.png) |
+| [大纲节选](docs/preview/control-steps.png) · [完整 A4](docs/preview/control-a4.png) | [大纲节选](docs/preview/plc-steps.png) · [完整 A4](docs/preview/plc-a4.png) |
 
 ## 怎么安装
 
@@ -71,7 +73,7 @@ $course-review-builder
 
 </details>
 
-## 同一道题，两种排法
+## 3.0 实例 · 同一道题，两种排法
 
 <details>
 <summary>自动控制原理 · 方框图、Bode 图与根轨迹</summary>
@@ -80,16 +82,16 @@ $course-review-builder
 
 30 道选择、25 道填空、5 道简答、6 道计算、30 道判断。计算第 6 题的取样点 X 在 G₄ 之前。大纲解释它为什么影响答案，一页纸把这个条件标在图旁边。
 
-| 复习大纲 · 第 16 页节选 | 一页纸 · 右栏放大 |
+| 复习大纲 · 第 13 页节选 | 一页纸 · 右栏放大 |
 | :--- | :--- |
 | [![大纲逐步辨认反馈点、列节点方程、消去中间量，并说明易错点](docs/preview/control-steps.png)](docs/preview/control-steps.png) | [![紧凑稿保留取样点 X、三路负反馈结构图、三步推导和结论](docs/preview/control-short.png)](docs/preview/control-short.png) |
-| 从反馈点开始，列方程、消去中间量，最后解释为什么不能把三个回路的分母直接相乘。 | 保留结构图，把推导压成三步。遮住绿色答案，就能对着图自己重做。 |
+| 从反馈点开始，列方程、消去中间量，最后解释为什么不能把三个回路的分母直接相乘。 | 保留结构图、节点方程和化简结果。遮住绿色答案，就能对着图自己重做。 |
 
-| 第 1 页 · 题型与答案速查 | 第 14 页 · 幅频图与作图步骤 | 第 15 页 · 根轨迹与稳态误差 |
+| 第 1 页 · 选择题与逐题解析 | 第 11 页 · 方框图与 Bode 图 | 第 12 页 · 根轨迹与稳定范围 |
 | :---: | :---: | :---: |
-| [![大纲首页，含题量、复习顺序、选择题答案和逐题解析](docs/preview/control-page-1.png)](docs/preview/control-page-1.png) | [![Bode 幅频曲线、分段渐近线与下一题的根轨迹推导](docs/preview/control-page-14.png)](docs/preview/control-page-14.png) | [![根轨迹图，以及稳态误差题中课堂解法和稳定性条件的对照](docs/preview/control-page-15.png)](docs/preview/control-page-15.png) |
+| [![大纲首页，含题量、选择题答案和逐题解析](docs/preview/control-page-1.png)](docs/preview/control-page-1.png) | [![Bode 幅频曲线、分段渐近线与下一题的根轨迹推导](docs/preview/control-page-11.png)](docs/preview/control-page-11.png) | [![根轨迹、分离点、虚轴交点和稳定范围](docs/preview/control-page-12.png)](docs/preview/control-page-12.png) |
 
-这是此前完成的课程样张，页数来自当时的 LibreOffice 预览，未实际打印。
+第 13 页还保留了稳态误差题的两种结论。用课堂公式可算出 1/8，但该系统闭环不稳定，实际误差不收敛。
 
 </details>
 
@@ -109,9 +111,11 @@ $course-review-builder
 | :---: | :---: | :---: |
 | [![PLC 大纲首页，填空题逐空作答并解释原因](docs/preview/plc-page-1.png)](docs/preview/plc-page-1.png) | [![PLC 扫描过程、自锁与互锁等简答题的参考答案和评分要点](docs/preview/plc-page-10.png)](docs/preview/plc-page-10.png) | [![三台电机按顺序启动的步骤、输出条件和停止复位图](docs/preview/plc-page-15.png)](docs/preview/plc-page-15.png) |
 
-图片取自 Skill 2.0 验收时的 WPS 打印预览。未实际打印，程序未在真实 PLC 上运行。
+原资料标有 74 题，其中 6 道程序设计题缺少完整题干。两份文档均收录可核实的 68 题。PLC 程序仅作教学示例，未在真实硬件上运行。
 
 </details>
+
+两门课均用 3.0.0 重新生成。页数来自 macOS 版 WPS 打印预览，未实际打印。
 
 ## 常见问题
 
