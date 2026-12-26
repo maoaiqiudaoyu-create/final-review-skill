@@ -1,15 +1,40 @@
 # 期末快速复习skill
 
-Codex 把题库、课件或照片整理成**带解析的大纲**和 **A4 三栏一页纸**，均可用 Word 编辑。
+Codex 把题库、课件或照片整理成**带解析的大纲**和 **A4 三栏一页纸**，也能把三栏稿做成**三张双面复习卡**。所有成品均可用 Word 编辑。
 
-**[安装](#怎么安装)** · **[使用](#第一次使用)** · [下载 ZIP](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/latest/download/course-review-builder.zip) · [试用题库](docs/preview/circuits.txt) · [v3.0.0](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/tag/v3.0.0)
+**[安装](#怎么安装)** · **[使用](#第一次使用)** · **[双面裁切](#双面裁切)** · [单页与大纲](#普通一页纸与大纲) · [下载 ZIP](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/latest/download/course-review-builder.zip) · [试用题库](docs/preview/circuits.txt) · [v3.1.0](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/tag/v3.1.0)
 
-**3.0 实际效果** · 两份一页纸均为 A4 单面。下图截取 WPS 预览的内容区，点击下方链接查看整页。
+## 双面裁切
 
-| 自动控制原理<br>96 题 · 16 页大纲 | PLC 控制<br>68 题 · 15 页大纲 |
-| :---: | :---: |
-| [<img src="docs/preview/control-sheet.png" width="340" alt="自动控制原理三栏稿，含方框图、Bode 图和根轨迹，点击放大">](docs/preview/control-sheet.png) | [<img src="docs/preview/plc-sheet.png" width="340" alt="PLC 三栏稿，含梯形图、时序图和顺序功能图，点击放大">](docs/preview/plc-sheet.png) |
-| [大纲节选](docs/preview/control-steps.png) · [完整 A4](docs/preview/control-a4.png) | [大纲节选](docs/preview/plc-steps.png) · [完整 A4](docs/preview/plc-a4.png) |
+**3.1 新增** · 附上 A4 纵向、等宽三栏的单页 Word，安装后发给 Codex。
+
+```text
+$course-review-builder
+把这份一页纸做成三栏双面裁切版，保留原格式。
+```
+
+得到一份 **2 页 Word**。第 1 页有裁切短线，第 2 页自动反排。沿长边翻转后，正面的「03 公式速记」和背面的「03 计算题」就在同一张卡上。
+
+**正面 · 01 → 02 → 03**
+
+[![双面卡正面，选择题、名词解释、公式速记，上下两侧有灰色裁切短线](docs/preview/duplex-front.png)](docs/preview/duplex-front.png)
+
+**背面 · 03 → 02 → 01**
+
+[![双面卡背面，计算题、简答题、判断题，文字朝上](docs/preview/duplex-back.png)](docs/preview/duplex-back.png)
+
+自编电路题 · WPS 打印预览节选 · 本例每张约 65.5 × 50 mm，卡高随内容调整。点击图片放大。
+
+<details>
+<summary>打印设置、适用条件和从题库开始的方法</summary>
+
+- **打印**　A4 纵向，双面长边翻转，每面 1 页，实际大小 100%。关闭适应纸张和多页合一，保持文档原有页序。
+- **裁切**　先试印一张，对光确认同编号正背重合、文字朝上，再按正面灰色短线裁切。本例没有实体试印，打印机可能有偏移。
+- **原稿**　使用 Word 原生等宽三栏、对称页边距，至少有 6 个能独立移动的完整题组。保留原字号、行距、题内换行和配图。表格模拟分栏、浮动图片或修订记录可能阻止自动转换。
+- **只有题库**　附上题库，发送「请整理这份题库，只要双面复习卡」。Codex 会先在工作目录内制作并核对单页。需要同时保留普通版时，发送「按以前的要求整理，另加一份双面裁切版」。
+- **验收**　自动核对实页需要 macOS 版 WPS 及本机授权。缺少实显证据时保留待验稿。[查看双面裁切流程](course-review-builder/references/duplex.md)
+
+</details>
 
 ## 怎么安装
 
@@ -26,9 +51,9 @@ Codex 把题库、课件或照片整理成**带解析的大纲**和 **A4 三栏�
 ```
 
 <details>
-<summary>从 2.0 升级、手动安装与排查</summary>
+<summary>从 2.0 或 3.0 升级、手动安装与排查</summary>
 
-**升级到 3.0**　先把旧技能文件夹备份到技能目录以外，再放入新版。保留原有课程文件和工作记录。如果自定义过偏好，逐项对照新版配置迁移。请在使用的 Python 环境中按新版依赖清单补装 `numpy` 和 `python-pptx`。
+**升级到 3.1**　先把旧技能文件夹备份到技能目录以外，再放入新版。保留原有课程文件和工作记录。如果自定义过偏好，逐项对照新版配置迁移。从 2.0 升级时需补装 `numpy` 和 `python-pptx`。3.0 用户无需新增 Python 依赖。
 
 [下载 ZIP](https://github.com/maoaiqiudaoyu-create/final-review-skill/releases/latest/download/course-review-builder.zip) 后解压，把包含 `SKILL.md` 的整个 `course-review-builder` 文件夹复制到课程目录下的 `.agents/skills/`。已有同名目录请先备份，解压包里的 `requirements.txt` 留作安装依赖用。
 
@@ -48,6 +73,8 @@ Codex 把题库、课件或照片整理成**带解析的大纲**和 **A4 三栏�
 </details>
 
 ## 第一次使用
+
+普通整理默认交大纲和一页纸。只说「最终打印版」仍只交单页。要做卡片，请明确说「双面裁切版」或「双面卡」。
 
 在同一项目新开会话，附上 Word、PDF、PPTX、照片或文本。也可以复制 [15 道自编电路题](docs/preview/circuits.txt)，粘贴到这段话后面。
 
@@ -73,7 +100,14 @@ $course-review-builder
 
 </details>
 
-## 3.0 实例 · 同一道题，两种排法
+## 普通一页纸与大纲
+
+**3.0 实际效果** · 两份一页纸均为 A4 单面。下图截取 WPS 预览的内容区，点击下方链接查看整页。
+
+| 自动控制原理<br>96 题 · 16 页大纲 | PLC 控制<br>68 题 · 15 页大纲 |
+| :---: | :---: |
+| [<img src="docs/preview/control-sheet.png" width="340" alt="自动控制原理三栏稿，含方框图、Bode 图和根轨迹，点击放大">](docs/preview/control-sheet.png) | [<img src="docs/preview/plc-sheet.png" width="340" alt="PLC 三栏稿，含梯形图、时序图和顺序功能图，点击放大">](docs/preview/plc-sheet.png) |
+| [大纲节选](docs/preview/control-steps.png) · [完整 A4](docs/preview/control-a4.png) | [大纲节选](docs/preview/plc-steps.png) · [完整 A4](docs/preview/plc-a4.png) |
 
 <details>
 <summary>自动控制原理 · 方框图、Bode 图与根轨迹</summary>

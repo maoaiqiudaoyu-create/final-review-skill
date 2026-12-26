@@ -1,6 +1,6 @@
 interface:
   display_name: "期末快速复习skill"
-  short_description: "从大学复习题、课堂照片和课件制作可编辑大纲与三栏打印稿，逐题核对来源、答案与排版。"
+  short_description: "从大学复习题、课堂照片和课件制作可编辑大纲与三栏打印稿，按需制作双面裁切卡，逐题核对来源与排版。"
   default_prompt: "用 $course-review-builder 整理这份题库，核对后给我复习大纲和一页纸。"
 policy:
   allow_implicit_invocation: true

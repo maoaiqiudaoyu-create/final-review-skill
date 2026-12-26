@@ -71,7 +71,7 @@ def template(root,dest,proofs,work=None):
             proofs[kind]=Path(capture(doc,work)['report'])
         proof=proofs[kind].absolute()
         info=wps_check(proof,s['sha256'],kind=='sheet')
-        if r.get('version')=='3.0.0':
+        if r.get('version') in ('3.0.0','3.1.0'):
             observed=load(proof)
             require(observed.get('preview_pages')==observed['panel_pages'],'没有完整 WPS 预览页数')
             require(observed['version']==r['environment']['tools'].get('wps_version'),'WPS 版本变化，需重验')

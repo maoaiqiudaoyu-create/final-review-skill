@@ -122,14 +122,21 @@ def audit(b,path,sheet,c,breaks):
                 scripts=scripts,math=sum(map(len,formulas.values())),breaks=cuts,sha256=digest(path),
                 parts=parts,size=c['body'] if sheet else c['outline_body'])
 
-def render(paths,dest):
+def render(paths,dest,*,legacy_heiti=False):
     dest.mkdir(exist_ok=False)
     env=os.environ.copy()
     with tempfile.TemporaryDirectory(dir=dest) as temp:
         tmp=Path(temp).resolve()
         if sys.platform=='darwin':
             cfg=tmp/'font.conf'
-            cfg.write_text('<fontconfig><dir>/System/Library/Fonts</dir><dir>/System/Library/Fonts/Supplemental</dir><cachedir>'+escape(str(tmp))+'</cachedir></fontconfig>')
+            aliases = ''
+            if legacy_heiti:
+                # Process-local preview only. Leave the original font runs intact.
+                aliases = ''.join('<match target="pattern"><test name="family" compare="contains">'
+                                  f'<string>{name}</string></test><edit name="family" mode="prepend">'
+                                  '<string>Heiti SC</string></edit></match>'
+                                  for name in ('黑体','SimHei','Microsoft YaHei','微软雅黑'))
+            cfg.write_text('<fontconfig><dir>/System/Library/Fonts</dir><dir>/System/Library/Fonts/Supplemental</dir><cachedir>'+escape(str(tmp))+'</cachedir>'+aliases+'</fontconfig>')
             env['FONTCONFIG_FILE']=str(cfg)
         exe=shutil.which('soffice')
         if not exe:raise FileNotFoundError('缺少兼容渲染器 soffice')

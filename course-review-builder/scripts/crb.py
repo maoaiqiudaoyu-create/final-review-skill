@@ -59,7 +59,7 @@ def build(root,dest,mode='pair',proxy=True,override=None,origins=(),cache=None):
     dest.mkdir()
     work=dest/'work';work.mkdir()
     docs=dest/'candidates';docs.mkdir()
-    report=dict(version='3.0.0',environment=env,retrieval=retrieval,course=b.course,counts=b.counts,revision=b.rev,mode=mode,
+    report=dict(version='3.1.0',environment=env,retrieval=retrieval,course=b.course,counts=b.counts,revision=b.rev,mode=mode,
                 layout_layers=b.layers,declared=b.source.get('declared'),scope=b.source.get('scope'),
                 sources_verified=bool(origins),trace=b.trace(),attempts={},selected={},release_allowed=False)
     def stage(label,c,cuts):
@@ -117,7 +117,7 @@ def verify(root,dest):
     b=Bank(root,rec['layout_layers']['current'])
     require(rec['revision']==b.rev,'版本过期，禁止覆盖现稿')
     legacy=rec['version']=='2.0.0'
-    require(rec['layout_layers']==b.layers and rec['version'] in ('2.0.0','3.0.0'),'试排配置或工具版本发生变化')
+    require(rec['layout_layers']==b.layers and rec['version'] in ('2.0.0','3.0.0','3.1.0'),'试排配置或工具版本发生变化')
     if not legacy:
         from crb_cache import environment
         from crb_format import validate,require_defaults
@@ -169,6 +169,8 @@ def verify(root,dest):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='action',required=True)
+    from crb_duplex_flow import register
+    register(sub)
     p=sub.add_parser('route');p.add_argument('message');p.add_argument('--context',action='store_true');p.add_argument('--attachment',action='store_true')
     p=sub.add_parser('start');p.add_argument('work',type=Path);p.add_argument('message');p.add_argument('files',type=Path,nargs='*')
     p.add_argument('--context',action='store_true');p.add_argument('--ocr',action='store_true');p.add_argument('--previous',type=Path)
@@ -203,6 +205,9 @@ def main():
             p.add_argument('--no-render',action='store_true')
             p.add_argument('--layout',type=json.loads);p.add_argument('--cache',type=Path)
     a=parser.parse_args()
+    if a.action=='duplex':
+        from crb_duplex_flow import run
+        return run(a)
     if a.action in ('start','advance'):
         from crb_flow import start,resume
         if a.action=='start':return start(a.message,a.files,a.work,a.context,a.ocr,load(a.previous) if a.previous else None)

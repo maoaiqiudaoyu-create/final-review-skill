@@ -138,7 +138,7 @@ def intake(message,files,context=False,ocr=False,cache=None,previous=None):
     intent=parse(message,context,bool(files),previous)
     task=intent['route']
     output={'intent':intent,'route':task,'draft_only':True,'inputs':[]}
-    if task in ('clarify','explain','inspect','sync','edit','custom'):return output
+    if task not in ('pair','outline','sheet'):return output
     require(files,'没有传入已授权的题集')
     seen={}
     from crb_scan import digest

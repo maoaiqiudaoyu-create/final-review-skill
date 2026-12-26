@@ -1,5 +1,5 @@
 {
-  "version":"3.0.0",
+  "version":"3.1.0",
   "origin":"跨课程一页纸默认起稿值。单次任务值优先，最终以实页审查为准。",
   "layout":{"font":"Heiti SC","body":5.5,"heading":9,"line":200,"after":8,
             "margin":450,"top":170,"bottom":330,"gap":170,"outline_body":11,
